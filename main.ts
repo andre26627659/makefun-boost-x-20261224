@@ -89,6 +89,11 @@ for (const address of addresses) {
   }
   if (!/^\d+$/.test(statusId)) {
     complain(`status id is not numeric: ${statusId}`);
+  } else if (statusId.length < 10 || statusId.startsWith("0")) {
+    // Real status ids are long snowflake numbers. A short one, or one
+    // padded with a leading zero, is a truncated or mistyped link
+    // rather than a post the house could ever look up.
+    complain(`status id looks truncated or padded: ${statusId}`);
   }
   // Two different spellings can still point at one post, for example when
   // the handle's capitalisation differs. The id is the post's identity,
