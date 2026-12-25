@@ -59,6 +59,7 @@ if (addresses.length < 1 || addresses.length > 4) {
 const seenOnce = new Set<string>();
 const handles = new Set<string>();
 const statusIds: string[] = [];
+const claimedIds = new Map<string, string>();
 
 for (const address of addresses) {
   if (seenOnce.has(address)) complain(`repeated address: ${address}`);
@@ -88,6 +89,15 @@ for (const address of addresses) {
   }
   if (!/^\d+$/.test(statusId)) {
     complain(`status id is not numeric: ${statusId}`);
+  }
+  // Two different spellings can still point at one post, for example when
+  // the handle's capitalisation differs. The id is the post's identity,
+  // so a repeat here means the same post would be entered twice.
+  const earlier = claimedIds.get(statusId);
+  if (earlier !== undefined) {
+    complain(`status id ${statusId} already used by ${earlier}`);
+  } else {
+    claimedIds.set(statusId, address);
   }
   handles.add(handle.toLowerCase());
   statusIds.push(statusId);
